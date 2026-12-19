@@ -4,3 +4,5 @@ __pycache__/
 data/uploads/
 data/chroma_db/
 .streamlit/secrets.toml
+build/
+dist/

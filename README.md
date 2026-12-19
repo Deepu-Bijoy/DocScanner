@@ -93,11 +93,46 @@ pip install -r requirements.txt
 
 ### 5. Run DocScanner
 
+**Desktop Window Mode (Recommended):**
+
+```powershell
+python launcher.py
+```
+
+This opens DocScanner inside a native Windows desktop window (using PyWebView) without opening a browser tab, and automatically shuts down the background server when you close the window.
+
+**Browser Mode (Alternative):**
+
 ```powershell
 streamlit run app.py
 ```
 
 Then open the local URL shown in the terminal (usually `http://localhost:8501`).
+
+## Building `DocScanner.exe`
+
+To package DocScanner into a Windows desktop executable (`dist/DocScanner.exe`):
+
+```powershell
+pip install pyinstaller
+python build_exe.py
+```
+
+Once built, double-click `dist\DocScanner.exe` to launch DocScanner directly.
+
+## Sharing With Other Windows 11 Computers
+
+The recipient does **not** need Python, VS Code, or Antigravity installed to run `DocScanner.exe`. However, the target Windows 11 computer must have:
+
+1. **Ollama installed and running**: Download from [https://ollama.com/download](https://ollama.com/download) (or `winget install Ollama.Ollama`).
+2. **Qwen2.5 1.5B model downloaded**:
+   ```powershell
+   ollama pull qwen2.5:1.5b
+   ```
+3. **Microsoft Edge WebView2 Runtime**: Pre-installed on Windows 11 (if missing on older systems, install from Microsoft).
+4. **First-run internet access (one-time only)**: The first time `DocScanner.exe` processes a PDF, it downloads `sentence-transformers/all-MiniLM-L6-v2` (~90 MB) into the local Hugging Face cache. After that, it works 100% offline.
+
+Copy `dist\DocScanner.exe` to any folder on the target Windows 11 PC and double-click it to run. Uploaded PDFs and the ChromaDB vector store are saved in a `data\` folder next to the executable (or in `%LOCALAPPDATA%\DocScanner\data` if the folder is read-only).
 
 ## Troubleshooting
 

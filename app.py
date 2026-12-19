@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import traceback
 from pathlib import Path
 
 import streamlit as st
@@ -21,8 +23,9 @@ from src.vector_store import (
     is_document_indexed,
 )
 
-UPLOAD_DIR = Path("data/uploads")
-CHROMA_DIR = Path("data/chroma_db")
+DATA_ROOT = Path(os.environ.get("DOCSCANNER_DATA_DIR", "data"))
+UPLOAD_DIR = DATA_ROOT / "uploads"
+CHROMA_DIR = DATA_ROOT / "chroma_db"
 
 st.set_page_config(
     page_title="DocScanner",
@@ -92,7 +95,16 @@ def main() -> None:
     try:
         vector_store = load_vector_store()
     except Exception as exc:
-        st.error(f"Failed to initialize local embedding model or vector database: {exc}")
+        log_dir = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "DocScanner" / "logs"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_file = log_dir / "docscanner.log"
+        with log_file.open("a", encoding="utf-8") as handle:
+            handle.write("\n=== Initialization Error ===\n")
+            handle.write(traceback.format_exc())
+        st.error(
+            f"Failed to initialize local embedding model or vector database: {exc}\n\n"
+            f"Full traceback saved to: {log_file}"
+        )
         st.stop()
 
     indexed_docs = get_indexed_documents(vector_store)
